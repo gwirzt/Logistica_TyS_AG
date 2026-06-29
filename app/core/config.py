@@ -6,8 +6,10 @@ Lee todas las variables críticas desde el archivo .env y construye
 las cadenas de conexión a la base de datos de forma dinámica.
 """
 
-from pydantic_settings import BaseSettings, SettingsConfigDict
 from functools import lru_cache
+from urllib.parse import quote_plus
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
@@ -51,13 +53,21 @@ class Settings(BaseSettings):
         Retorna la URL de conexión activa según TIPO_SERVIDOR.
         - SQLITE      → usa SQLITE_URL directamente.
         - MSSQLSERVER → construye la URL desde las credenciales individuales.
+
+        Notas MSSQL:
+          - quote_plus() encodea caracteres especiales en la contraseña (ej: @).
+          - TrustServerCertificate=yes evita errores SSL en servidores sin certificado.
+          - Encrypt=no deshabilita el cifrado obligatorio (ODBC Driver 17/18).
         """
         if self.tipo_servidor.upper() == "MSSQLSERVER":
             driver = self.mssql_driver.replace("+", " ")
+            password = quote_plus(self.mssql_password)  # maneja @ y otros caracteres especiales
             return (
-                f"mssql+aioodbc://{self.mssql_user}:{self.mssql_password}"
+                f"mssql+aioodbc://{self.mssql_user}:{password}"
                 f"@{self.mssql_host}:{self.mssql_port}/{self.mssql_database}"
                 f"?driver={driver}"
+                f"&TrustServerCertificate=yes"
+                f"&Encrypt=no"
             )
         return self.sqlite_url
 
