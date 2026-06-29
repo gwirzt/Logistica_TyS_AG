@@ -1,7 +1,7 @@
 # Entorno virtual de Python
 # Ignora cualquier carpeta llamada 'venv' en cualquier parte del proyecto.
 venv/
-
+docs/
 
 # Archivo de entorno con secretos
 # Ignora cualquier archivo llamado .env en cualquier parte del proyecto.
